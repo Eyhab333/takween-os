@@ -334,7 +334,7 @@ export default function ElasticHabitsPage() {
       setEditingMajorId(null);
       setEditingHabit(null);
     } catch {
-      setError("تعذر حذف المجموعة الكبرى. حاول مرة أخرى.");
+      setError("تعذر حذف هذا الجانب. حاول مرة أخرى.");
     } finally {
       setPendingId(null);
     }
@@ -413,7 +413,7 @@ export default function ElasticHabitsPage() {
                     {isMajorEditing && (
                       <div className="flex flex-wrap gap-2 border-b pb-3">
                         <Button type="button" variant="outline" onClick={() => void addHabitGroup(major.id)} disabled={isMajorPending}><Plus />إضافة مجموعة عادات</Button>
-                        <Button type="button" variant="destructive" onClick={() => void archiveMajorGroup(major.id)} disabled={isMajorPending}><Trash2 />حذف المجموعة الكبرى</Button>
+                        <Button type="button" variant="destructive" onClick={() => void archiveMajorGroup(major.id)} disabled={isMajorPending}><Trash2 />حذف هذا الجانب</Button>
                       </div>
                     )}
                     {groups.length === 0 ? (
