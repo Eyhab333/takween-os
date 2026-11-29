@@ -1,4 +1,4 @@
-// /* eslint-disable @typescript-eslint/no-explicit-any */
+﻿// /* eslint-disable @typescript-eslint/no-explicit-any */
 // "use client";
 
 // import Link from "next/link";
@@ -68,16 +68,16 @@
 //   }, []);
 
 //   if (loading) {
-//     return <div className="text-muted-foreground">جارٍ التحميل...</div>;
+//     return <div className="text-muted-foreground">Ø¬Ø§Ø±Ù Ø§Ù„ØªØ­Ù…ÙŠÙ„...</div>;
 //   }
 
 //   if (!uid) {
-//     return <div className="text-muted-foreground">سجّل الدخول.</div>;
+//     return <div className="text-muted-foreground">Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„.</div>;
 //   }
 
 //   return (
 //     <div className="space-y-4">
-//       <h1 className="text-2xl font-bold">بقية الجوانب</h1>
+//       <h1 className="text-2xl font-bold">Ø¨Ù‚ÙŠØ© Ø§Ù„Ø¬ÙˆØ§Ù†Ø¨</h1>
 
 //       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 //         {cards.map((c) => (
@@ -166,11 +166,11 @@ export default function AspectsPage() {
   }, []);
 
   if (loading) {
-    return <div className="text-muted-foreground">جارٍ التحميل...</div>;
+    return <div className="text-muted-foreground">جاري التحميل...</div>;
   }
 
   if (!uid) {
-    return <div className="text-muted-foreground">سجّل الدخول.</div>;
+    return <div className="text-muted-foreground">سجل الدخول.</div>;
   }
 
   return (
@@ -179,6 +179,9 @@ export default function AspectsPage() {
 
       <Button asChild variant="outline">
         <Link href="/aspects-review">تقييم الجوانب</Link>
+      </Button>
+      <Button asChild variant="outline">
+        <Link href="/achievements">إنجازاتي السابقة</Link>
       </Button>
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -201,3 +204,6 @@ export default function AspectsPage() {
     </div>
   );
 }
+
+
+

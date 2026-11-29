@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 import { db } from "@/lib/firebase";
 import {
   collection,
@@ -16,7 +16,8 @@ import {
 import { QURAN_LAST } from "@/lib/quran-data";
 
 const CARD_ID = "ib_card_mind_tadabbur";
-const BLOCK_ID = "qr_block_ib_card_mind_tadabbur";
+export const QURAN_REVIEW_BLOCK_ID = "qr_block_ib_card_mind_tadabbur";
+const BLOCK_ID = QURAN_REVIEW_BLOCK_ID;
 
 function tsLabel(now: Date) {
   return new Intl.DateTimeFormat("ar-SA", {
@@ -40,7 +41,7 @@ export async function ensureTadabburQuranReview(tenantId: string) {
       tenantId,
       parentId: CARD_ID,
       type: "block",
-      title: "مراجعة القرآن (التدبر)",
+      title: "Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ù‚Ø±Ø¢Ù† (Ø§Ù„ØªØ¯Ø¨Ø±)",
       blockType: "quran_review_hidden",
       hidden: true,
       runsCompleted: 0,
@@ -85,7 +86,7 @@ export async function ensureTadabburQuranReview(tenantId: string) {
   const currentRun =
     typeof freshBlockData.currentRun === "number" ? freshBlockData.currentRun : 1;
 
-  // Migration قديمة: نفذها مرة واحدة فقط بدل قراءتها مع كل فتح للصفحة.
+  // Migration Ù‚Ø¯ÙŠÙ…Ø©: Ù†ÙØ°Ù‡Ø§ Ù…Ø±Ø© ÙˆØ§Ø­Ø¯Ø© ÙÙ‚Ø· Ø¨Ø¯Ù„ Ù‚Ø±Ø§Ø¡ØªÙ‡Ø§ Ù…Ø¹ ÙƒÙ„ ÙØªØ­ Ù„Ù„ØµÙØ­Ø©.
   if (freshBlockData.quranReviewRunNumberMigrated !== true) {
     const nodesRef = collection(db, "tenants", tenantId, "nodes");
     const qAll = query(
@@ -121,7 +122,7 @@ export async function ensureTadabburQuranReview(tenantId: string) {
     await batch.commit();
   }
 
-  // تأكد من وجود entry مفتوح واحد على الأقل، وخزن id الخاص به على البلوك.
+  // ØªØ£ÙƒØ¯ Ù…Ù† ÙˆØ¬ÙˆØ¯ entry Ù…ÙØªÙˆØ­ ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ØŒ ÙˆØ®Ø²Ù† id Ø§Ù„Ø®Ø§Øµ Ø¨Ù‡ Ø¹Ù„Ù‰ Ø§Ù„Ø¨Ù„ÙˆÙƒ.
   const nodesRef = collection(db, "tenants", tenantId, "nodes");
   const qOpen = query(
     nodesRef,
@@ -280,3 +281,4 @@ export async function finalizeEntry(params: {
 
   await batch.commit();
 }
+

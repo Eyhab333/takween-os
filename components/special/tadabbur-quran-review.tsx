@@ -1,5 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+
+import Link from "next/link";
 
 import {
   memo,
@@ -304,7 +306,11 @@ const ReviewHeader = memo(function ReviewHeader({
         <span className="font-bold text-foreground">{currentRun}</span>
       </div>
 
-      <Button
+
+      <div className="flex gap-2">
+        <Button asChild variant="outline" size="sm">
+          <Link href="/quran-review-reports">التقارير</Link>
+        </Button>      <Button
         variant="outline"
         size="sm"
         onClick={onToggleHistory}
@@ -312,6 +318,7 @@ const ReviewHeader = memo(function ReviewHeader({
       >
         {showHistory ? "إخفاء السجل" : historyBusy ? "..." : "عرض السجل"}
       </Button>
+      </div>
     </div>
   );
 });
@@ -567,3 +574,6 @@ const LockedReviewCard = memo(function LockedReviewCard({
     </div>
   );
 });
+
+
+

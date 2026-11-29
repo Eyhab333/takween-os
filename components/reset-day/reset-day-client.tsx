@@ -7,9 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { auth, db } from "@/lib/firebase";
+import { DaytimePhase } from "@/components/reset-day/daytime-phase";
+import { EveningPhase } from "@/components/reset-day/evening-phase";
+import { PathMapPhase } from "@/components/reset-day/path-map-phase";
+import { CompletedSession } from "@/components/reset-day/completed-session";
 import {
   MORNING_QUESTIONS,
   MORNING_SECTIONS,
+  type ResetDayPathMap,
   type ResetDaySession,
   type ResetDayStatus,
   resetDayStatusLabel,
@@ -21,6 +26,29 @@ import {
 } from "@/lib/reset-day-actions";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
+
+function stringRecord(value: unknown) {
+  if (!value || typeof value !== "object") return {} as Record<string, string>;
+  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+}
+
+function booleanRecord(value: unknown) {
+  if (!value || typeof value !== "object") return {} as Record<string, boolean>;
+  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean"));
+}
+
+function pathMapFrom(value: unknown): ResetDayPathMap | null {
+  if (!value || typeof value !== "object") return null;
+  const data = value as Record<string, unknown>;
+  return {
+    antiVision: typeof data.antiVision === "string" ? data.antiVision : "",
+    vision: typeof data.vision === "string" ? data.vision : "",
+    yearGoal: typeof data.yearGoal === "string" ? data.yearGoal : "",
+    monthProject: typeof data.monthProject === "string" ? data.monthProject : "",
+    dailyLevers: typeof data.dailyLevers === "string" ? data.dailyLevers : "",
+    constraints: typeof data.constraints === "string" ? data.constraints : "",
+  };
+}
 
 function sessionFromSnapshot(id: string, data: Record<string, unknown>): ResetDaySession | null {
   const status = data.status;
@@ -45,16 +73,20 @@ function sessionFromSnapshot(id: string, data: Record<string, unknown>): ResetDa
         : "morning",
     currentMorningQuestion:
       typeof data.currentMorningQuestion === "number" ? data.currentMorningQuestion : 0,
-    answers:
-      answers && typeof answers === "object"
-        ? Object.fromEntries(
-            Object.entries(answers).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
-          )
-        : {},
+    answers: stringRecord(answers),
+    daytimeAnswers: stringRecord(data.daytimeAnswers),
+    daytimeSkipped: booleanRecord(data.daytimeSkipped),
+    daytimeTimes: stringRecord(data.daytimeTimes),
+    currentDaytimePrompt: typeof data.currentDaytimePrompt === "string" ? data.currentDaytimePrompt : null,
+    eveningAnswers: stringRecord(data.eveningAnswers),
+    currentEveningQuestion: typeof data.currentEveningQuestion === "number" ? data.currentEveningQuestion : 0,
+    finalPathMap: pathMapFrom(data.finalPathMap),
     createdAt: typeof data.createdAt === "number" ? data.createdAt : 0,
     updatedAt: typeof data.updatedAt === "number" ? data.updatedAt : 0,
     startedAt: typeof data.startedAt === "number" ? data.startedAt : 0,
     morningCompletedAt: typeof data.morningCompletedAt === "number" ? data.morningCompletedAt : null,
+    daytimeCompletedAt: typeof data.daytimeCompletedAt === "number" ? data.daytimeCompletedAt : null,
+    eveningCompletedAt: typeof data.eveningCompletedAt === "number" ? data.eveningCompletedAt : null,
     completedAt: typeof data.completedAt === "number" ? data.completedAt : null,
   };
 }
@@ -212,7 +244,7 @@ function MorningJourney({
         <CardHeader>
           <CardTitle>اكتمل صباحك بهدوء</CardTitle>
           <CardDescription>
-            سجّلت ما تحتاجه من كشف الواقع والرؤية. مرحلة النهار ستأتي لاحقًا لتساعدك على ملاحظة مقاطعات الطيار الآلي.
+            سجّلت ما تحتاجه من كشف الواقع والرؤية. يمكنك الآن الانتقال إلى مرحلة النهار لملاحظة مقاطعات الطيار الآلي.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -237,7 +269,7 @@ function MorningJourney({
       <Card>
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-            <span>{MORNING_SECTIONS[question.sectionId]}</span>
+            <span>{MORNING_SECTIONS[question.sectionId ?? "reality"]}</span>
             <span>محطة {questionIndex + 1} من {MORNING_QUESTIONS.length}</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -339,7 +371,12 @@ export function ResetDayClient() {
   if (loading) return <div className="text-muted-foreground">جارٍ التحميل...</div>;
   if (!uid) return <div dir="rtl" className="text-muted-foreground">سجّل الدخول.</div>;
   if (openedSession) {
-    return <MorningJourney tenantId={uid} session={openedSession} onBack={() => setOpenedSessionId(null)} />;
+    const back = () => setOpenedSessionId(null);
+    if (openedSession.status === "COMPLETED") return <CompletedSession tenantId={uid} session={openedSession} onBack={back} />;
+    if (openedSession.currentPhase === "final_path_map") return <PathMapPhase tenantId={uid} session={openedSession} onBack={back} />;
+    if (openedSession.status === "EVENING") return <EveningPhase tenantId={uid} session={openedSession} onBack={back} />;
+    if (openedSession.status === "DAYTIME") return <DaytimePhase tenantId={uid} session={openedSession} onBack={back} />;
+    return <MorningJourney tenantId={uid} session={openedSession} onBack={back} />;
   }
 
   return (
@@ -353,15 +390,15 @@ export function ResetDayClient() {
 
       <div className="grid gap-3 md:grid-cols-3">
         <PhaseCard title="الصباح — التنقيب النفسي" subtitle="كشف الواقع، والرؤية المضادة، والرؤية الأولية." icon={Sunrise} active />
-        <PhaseCard title="النهار — مقاطعة الطيار الآلي" subtitle="مساحة ستأتي لاحقًا لملاحظة المقاطعات لحظة حدوثها." icon={Sun} />
-        <PhaseCard title="المساء — صهر الاستبصار" subtitle="مساحة ستأتي لاحقًا لجمع ما ظهر وتحويله إلى مسار." icon={Moon} />
+        <PhaseCard title="النهار — مقاطعة الطيار الآلي" subtitle="وقفات مرنة لمقاطعة الطيار الآلي خلال اليوم." icon={Sun} />
+        <PhaseCard title="المساء — صهر الاستبصار" subtitle="صهر ما ظهر خلال اليوم وتحويله إلى خريطة مسار." icon={Moon} />
       </div>
 
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
           <div>
             <p className="font-semibold">خذ اليوم على مهل</p>
-            <p className="mt-1 text-sm text-muted-foreground">ستبدأ الآن برحلة الصباح فقط، وتحفظ إجاباتك تلقائيًا.</p>
+            <p className="mt-1 text-sm text-muted-foreground">تبدأ بالصباح ثم تتابع في وقتك خلال النهار والمساء، وتحفظ إجاباتك تلقائيًا.</p>
           </div>
           <Button type="button" onClick={() => void startNewSession()} disabled={creating}>
             <Play />
@@ -412,3 +449,7 @@ export function ResetDayClient() {
     </main>
   );
 }
+
+
+
+
