@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/select";
 
 import { Loading } from "@/components/loading";
+import { QuranSevenDayHizb } from "@/components/special/quran-seven-day-hizb";
 import { celebrateDone } from "@/lib/celebrate";
 type Entry = {
   id: string;
@@ -255,6 +256,8 @@ export function TadabburQuranReview({ tenantId }: { tenantId: string }) {
         historyBusy={historyBusy}
         onToggleHistory={toggleHistory}
       />
+
+      <QuranSevenDayHizb />
 
       {showHistory && (
         <HistoryList history={history} historyBusy={historyBusy} />

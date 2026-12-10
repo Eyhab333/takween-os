@@ -24,7 +24,7 @@ const LINKS: NavLink[] = [
   { href: "/ibadah", label: "الشريعة والإصلاح", icon: BookOpen },
   { href: "/aspects", label: "بقية الجوانب", icon: Layers },
   { href: "/elastic-habits", label: "العادات المطاطية", icon: Dumbbell },
-  { href: "/vision", label: "تنفيذ الرؤية", icon: Compass },
+  // { href: "/vision", label: "تنفيذ الرؤية", icon: Compass },
   { href: "/vision-making", label: "صناعة الرؤية", icon: Lightbulb },
   { href: "/weekly", label: "أسبوعي", icon: CalendarDays },
   

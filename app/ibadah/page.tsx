@@ -119,7 +119,7 @@ export default function IbadahPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <main dir="rtl" className="mx-auto w-full max-w-4xl space-y-6 px-4 pb-20 sm:px-6">
       <div className=" space-y-1">
         <h1 className="text-2xl font-bold">{spaceTitle}</h1>
         <p className="text-muted-foreground">اختر قسمًا لعرض الكروت.</p>
@@ -174,6 +174,6 @@ export default function IbadahPage() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

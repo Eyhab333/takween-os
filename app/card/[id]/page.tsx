@@ -96,7 +96,7 @@ export default function CardPage() {
 
   if (id === "ib_card_mind_tadabbur") {
     return (
-      <div className="space-y-4">
+      <div className="mx-auto w-full max-w-4xl space-y-4 px-4 sm:px-6">
         {/* <Breadcrumbs tenantId={tenantId} nodeId={id} /> */}
         <h1 className="text-2xl font-bold">{cardTitle}</h1>
         <TadabburQuranReview tenantId={tenantId} />
